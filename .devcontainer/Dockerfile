@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/cpp:2-debian-13
+FROM mcr.microsoft.com/devcontainers/cpp:3-debian13@sha256:504cf3a779c559c4941fbe91cec5bc3b3714bc349f81a50aaeec9eab4b8c2b98
 
 ARG REINSTALL_CMAKE_VERSION_FROM_SOURCE="none"
 
