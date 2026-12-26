@@ -20,6 +20,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install Dev Container CLI
+        run: |
+          npm install --global --ignore-scripts npm@11.21.3
+          npm install --global --ignore-scripts @devcontainers/cli@0.93.0
+          test "$(node --version)" = "v24.23.0"
+          test "$(npm --version)" = "11.21.3"
+          test "$(devcontainer --version)" = "0.93.0"
       - name: Build and validate Dev Container
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
