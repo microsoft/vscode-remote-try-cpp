@@ -1,0 +1,40 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dev-container:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and validate Dev Container
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          runCmd: |
+            set -euo pipefail
+            g++ -g main.cpp -o main.out
+            output="$(printf 'GitHub Actions\n' | ./main.out)"
+            grep -Fx 'Hello World' <<< "$output"
+            grep -Fx 'Input: Output: GitHub Actions' <<< "$output"
+            printf 'GitHub Actions\n' > /tmp/main-input.txt
+            gdb --batch --quiet \
+              -ex 'break main' \
+              -ex 'run < /tmp/main-input.txt' \
+              -ex 'continue' \
+              ./main.out | tee /tmp/gdb-output.txt
+            grep -F 'Breakpoint 1, main () at main.cpp:' /tmp/gdb-output.txt
+            grep -F 'exited normally' /tmp/gdb-output.txt
